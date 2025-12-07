@@ -1,0 +1,5 @@
+001;داانا;517.0;SavingsAccount;0.0
+002;ربرب;1619.0;SavingsAccount;0.0
+003;رلرلالاب;22.0;SavingsAccount;0.0
+004;برؤبير;222.0;SavingsAccount;0.0
+005;ربرق;1000.0;SavingsAccount;0.0
