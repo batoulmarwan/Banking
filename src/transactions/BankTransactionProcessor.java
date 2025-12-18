@@ -19,9 +19,6 @@ public class BankTransactionProcessor {
         this.repository = repo;
     }
 
-    // ------------------------------
-    // TEMPLATE METHOD
-    // ------------------------------
     public final void executeTransfer(String fromId, String toId, double amount) {
 
         System.out.println("========== PROCESSING TRANSFER ==========");
@@ -83,10 +80,6 @@ public class BankTransactionProcessor {
         AuditLog.log("Transfer Tx " + tx.id + " processed at " + LocalDateTime.now());
     }
 
-
-    // ------------------------------
-    // EXTRA: Transaction History
-    // ------------------------------
     public void printHistory() {
         System.out.println("\n===== TRANSACTION HISTORY =====");
         for (Transaction tx : history) {

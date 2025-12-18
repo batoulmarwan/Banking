@@ -31,7 +31,7 @@ public class CreateAccountFrame extends JFrame {
         txtId = new JTextField();
         txtOwner = new JTextField();
         txtRate = new JTextField();
-
+        JButton btnRemove = new JButton("Remove Account");
         JButton btnCreate = new JButton("Create");
         btnCreate.setBackground(new Color(60, 130, 220));
         btnCreate.setForeground(Color.WHITE);
@@ -50,6 +50,7 @@ public class CreateAccountFrame extends JFrame {
 
         add(new JLabel(""));
         add(btnCreate);
+
 
         cmbType.addActionListener(e -> toggleRate());
 
@@ -108,7 +109,7 @@ public class CreateAccountFrame extends JFrame {
         }
 
         acc.setState(new ActiveState());
-        BankFacade.getInstance().addAccount(acc);
+        BankFacade.getInstance().addAccount(acc, false, false);
         BankFacade.getInstance().saveAccountsToTxt();
         utils.AuditLog.log("ACCOUNT", "Created account " + id + " for " + owner);
 

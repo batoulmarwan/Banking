@@ -8,4 +8,5 @@ public abstract class ApprovalHandler {
     }
 
     public abstract void approve(Transaction tx);
+
 }

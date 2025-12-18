@@ -7,16 +7,6 @@ public class AutoApprovalHandler extends ApprovalHandler {
         this.threshold = threshold;
     }
 
-    // @Override
-    // public void approve(Transaction tx) {
-    //     if (tx.amount <= threshold) {
-    //         System.out.println("Auto-approved tx " + tx.id);
-    //     } else if (next != null) {
-    //         next.approve(tx);
-    //     } else {
-    //         System.out.println("No handler available for tx " + tx.id);
-    //     }
-    // }
     @Override
 public void approve(Transaction t) {
     if (t.amount <= 1000) {

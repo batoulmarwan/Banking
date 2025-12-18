@@ -10,6 +10,9 @@ public class LoanAccount extends BaseAccount {
     }
 
     public double calculateInterest() {
-        return loanInterestStrategy.calculate(balance);
+        return loanInterestStrategy.calculate(getBalance());
     }
-}
+    }
+
+
+

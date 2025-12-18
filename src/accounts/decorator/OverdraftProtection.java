@@ -1,9 +1,6 @@
-
 package accounts.decorator;
-
 import accounts.Account;
 import accounts.state.AccountState;
-
 public class OverdraftProtection extends AccountDecorator {
 
     public OverdraftProtection(Account wrapped) {
@@ -24,9 +21,7 @@ public class OverdraftProtection extends AccountDecorator {
         }
     }
 
-    // ------------------------------
-    // Overrides المطلوبة لجميع الدوال من Account
-    // ------------------------------
+
     @Override
     public String getId() {
         return wrapped.getId();

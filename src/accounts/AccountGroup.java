@@ -60,12 +60,11 @@ public class AccountGroup implements Account {
 
     @Override
     public String getOwnerName() {
-        // يمكن ترجع أسماء كل الحسابات كمثال
         StringBuilder sb = new StringBuilder();
         for (Account a : accounts) {
             sb.append(a.getOwnerName()).append(", ");
         }
-        if(sb.length() > 0) sb.setLength(sb.length() - 2); // إزالة الفاصلة الأخيرة
+        if(sb.length() > 0) sb.setLength(sb.length() - 2);
         return sb.toString();
     }
 
@@ -95,7 +94,6 @@ public class AccountGroup implements Account {
 
     @Override
     public accounts.state.AccountState getState() {
-        // ترجع حالة أول حساب كمثال
         return accounts.isEmpty() ? null : accounts.get(0).getState();
     }
 }

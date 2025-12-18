@@ -178,33 +178,14 @@ public class TransferFrame extends JFrame {
             return;
         }
 
-        // // الحصول على IDs
-        // String fromId = ownerToId.get(fromOwner);
-        // String toId   = ownerToId.get(toOwner);
-        // Account fromAcc = BankFacade.getInstance().getAccount(fromId);
-        // Account toAcc   = BankFacade.getInstance().getAccount(toId);
 
-
-
-    //     try {
-    //         BankFacade.getInstance().transfer(fromId, toId, amount);
-    //         ///==========================================================
-    //         BankFacade.getInstance().saveAccountsToTxt();
-    //       utils.AuditLog.log("TRANSFER", "From " + fromAcc + " to " + toAcc + " amount=" + amount);
-
-
-    //         showSuccess("Transfer Completed!");
-    //         dispose();
-    //     } catch (Exception ex) {
-    //         showError(ex.getMessage());
-    //     }
-    // }
 String fromId = ownerToId.get(fromOwner);
 String toId   = ownerToId.get(toOwner);
 
 try {
     BankFacade.getInstance().transfer(fromId, toId, amount);
     BankFacade.getInstance().saveAccountsToTxt();
+    BankFacade.getInstance().saveTransactionsToTxt();
 
     Account fromAcc = BankFacade.getInstance().getAccount(fromId);
     Account toAcc   = BankFacade.getInstance().getAccount(toId);

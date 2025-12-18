@@ -10,6 +10,7 @@ public InvestmentAccount(String id, String ownerName, InterestStrategy strategy)
     this.strategy = strategy;
 }
     public double calculateReturn() {
-        return strategy.calculate(balance);
+        return strategy.calculate(getBalance());
     }
+
 }

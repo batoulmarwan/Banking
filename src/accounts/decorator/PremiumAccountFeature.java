@@ -1,9 +1,6 @@
-
 package accounts.decorator;
-
 import accounts.Account;
 import accounts.state.AccountState;
-
 public class PremiumAccountFeature extends AccountDecorator {
 
     public PremiumAccountFeature(Account wrapped) {
@@ -22,12 +19,10 @@ public class PremiumAccountFeature extends AccountDecorator {
 
     @Override
     public void withdraw(double amount) {
-        wrapped.withdraw(amount); // تصحيح هنا
+        wrapped.withdraw(amount);
     }
 
-    // ------------------------------
-    // Overrides المطلوبة لجميع الدوال من Account
-    // ------------------------------
+
     @Override
     public String getId() {
         return wrapped.getId();

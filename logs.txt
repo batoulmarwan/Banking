@@ -1,31 +1,20 @@
-1765044802289;INFO;Facade initiating transfer 175ac236-125f-4c9b-9314-5989ab799edd
-1765044802310;INFO;Processed tx 175ac236-125f-4c9b-9314-5989ab799edd paid=true
-1765044802323;TRANSFER;From داانا to ربرب amount=22.0
-1765044858196;WITHDRAW;Account 001 withdrew 33.0
-1765044897968;ACCOUNT;Created account 003 for رلرلالاب
-1765045147716;WITHDRAW;Account داانا withdrew 22.0
-1765045175696;DEPOSIT;Account رلرلالاب deposited 22.0
-1765100086413;TICKET;Ticket created by ggg
-1765100095764;TICKET;Ticket #1 changed to In Progress
-1765100112697;TICKET;Ticket created by yy
-1765100122916;TICKET;Ticket #2 changed to Closed
-1765100129508;TICKET;Ticket created by jhbj
-1765123492239;ACCOUNT;Created account 004 for برؤبير
-1765123501719;INFO;Facade initiating transfer aee7fd42-9cb6-4854-8b95-1dcc662aa38f
-1765123501721;INFO;Processed tx aee7fd42-9cb6-4854-8b95-1dcc662aa38f paid=true
-1765123501723;TRANSFER;From داانا to برؤبير amount=222.0
-1765123530023;REJECT;Transaction rejected: aee7fd42-9cb6-4854-8b95-1dcc662aa38f
-1765123552801;APPROVAL;Transaction approved by facade: aee7fd42-9cb6-4854-8b95-1dcc662aa38f
-1765123552802;APPROVAL;Transaction approved: aee7fd42-9cb6-4854-8b95-1dcc662aa38f
-1765124596532;INFO;Facade initiating transfer 2881e4df-ff2c-45d8-a766-91e70133d29b
-1765124596539;INFO;Processed tx 2881e4df-ff2c-45d8-a766-91e70133d29b paid=true
-1765124596544;TRANSFER;From داانا to ربرب amount=33.0
-1765124607169;REJECT;Transaction rejected: 2881e4df-ff2c-45d8-a766-91e70133d29b
-1765124791233;ACCOUNT;Created account 005 for ربرق
-1765124796743;WITHDRAW;Account داانا withdrew 44.0
-1765124803593;DEPOSIT;Account داانا deposited 1000.0
-1765124824826;INFO;Facade initiating transfer e8910b9f-cc3f-4a81-97bb-b647a5d4dbdf
-1765124824828;INFO;Processed tx e8910b9f-cc3f-4a81-97bb-b647a5d4dbdf paid=true
-1765124824831;TRANSFER;From داانا to ربرق amount=1000.0
-1765124876329;TICKET;Ticket created by يقق
-1765124881719;TICKET;Ticket #4 changed to In Progress
+1766072860564;STATE CHANGE;44 -> ActiveState
+1766072860629;Deposit;100.0 -> 44 | balance=100.0
+1766072860634;STATE CHANGE;012 -> ActiveState
+1766072860637;Deposit;1120.0 -> 012 | balance=1120.0
+1766072860639;STATE CHANGE;005 -> ActiveState
+1766072860641;Deposit;700.0 -> 005 | balance=700.0
+1766072860642;STATE CHANGE;116 -> ActiveState
+1766072860644;Deposit;4960.0 -> 116 | balance=4960.0
+1766072867231;STATE CHANGE;116 -> FrozenState
+1766072884704;INFO;Facade initiating transfer 708fb567-41d2-4b32-9754-9ea9201dce32
+1766072884708;INFO;Processed tx 708fb567-41d2-4b32-9754-9ea9201dce32 paid=true
+1766072884709;Withdraw;90.0 <- 44 | balance=10.0
+1766072919160;Deposit;90.0 -> 44 | balance=100.0
+1766072919163;DEPOSIT;Account دانا deposited 90.0
+1766072949629;STATE CHANGE;005 -> ClosedState
+1766073200489;STATE CHANGE;012 -> ActiveState
+1766073392985;Deposit;90.0 -> 44 | balance=190.0
+1766073392985;DEPOSIT;Account دانا deposited 90.0
+1766073400503;Withdraw;90.0 <- 44 | balance=100.0
+1766073400504;WITHDRAW;Account دانا withdrew 90.0
