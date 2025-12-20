@@ -118,9 +118,7 @@ public class ShowAccountsFrame extends JFrame {
         refreshTable();
     }
 }
-
-
-    // -----------------------------------
+// -----------------------------------
     // إزالة حساب
     // -----------------------------------
     private void removeAccount() {
