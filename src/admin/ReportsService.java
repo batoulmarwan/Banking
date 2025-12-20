@@ -9,7 +9,6 @@ public class ReportsService {
         Map<String,Object> report = new HashMap<>();
         report.put("count", accountIds.size());
         report.put("generatedAt", System.currentTimeMillis());
-        // add more details in real implementation
         return report;
     }
 }

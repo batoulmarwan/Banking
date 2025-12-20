@@ -1,11 +1,36 @@
 package admin;
 
 public class AccessControlService {
+
     public boolean canPerform(UserContext ctx, String action) {
-        // simple RBAC rules example
-        if (ctx.getRole() == Role.ADMIN) return true;
-        if ("createAccount".equals(action) && ctx.getRole() == Role.MANAGER) return true;
-        if ("approveTransaction".equals(action) && (ctx.getRole() == Role.MANAGER || ctx.getRole() == Role.TELLER)) return true;
-        return false;
+        if (ctx == null) return false;
+
+        switch (ctx.getRole()) {
+
+            case ADMIN:
+                return true;
+
+            case MANAGER:
+                return action.equals("createAccount")
+                        || action.equals("approveTransaction")
+                        || action.equals("viewReports")
+                        || action.equals("viewAccounts")
+                        || action.equals("createTicket");
+
+            case TELLER:
+                return action.equals("approveTransaction")
+                        || action.equals("viewAccounts")
+                        || action.equals("createTicket");
+
+            case EMPLOYEE:
+                return action.equals("createAccount")
+                        || action.equals("approveTransaction")
+                        || action.equals("viewReports")
+                        || action.equals("viewAccounts")
+                        || action.equals("createTicket");
+
+            default:
+                return false;
+        }
     }
 }

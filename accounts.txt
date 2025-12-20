@@ -1,4 +1,2 @@
-44;دانا;100.0;CheckingAccount;0.0
-012;بشرى;1120.0;SavingsAccount;0.0
-005;تمارى;700.0;SavingsAccount;0.0
-116;نور;4960.0;SavingsAccount;0.0
+001;noor;170.0;SavingsAccount;0.0;ActiveState
+003;batoul;150.0;SavingsAccount;0.0;FrozenState

@@ -1,5 +1,5 @@
 package admin;
 
 public enum Role {
-    CUSTOMER, TELLER, MANAGER, ADMIN
+    EMPLOYEE, TELLER, MANAGER, ADMIN
 }

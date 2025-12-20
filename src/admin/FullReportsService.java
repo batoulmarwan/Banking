@@ -11,7 +11,6 @@ public class FullReportsService extends ReportsService {
         System.out.println("=== Transaction Report ===");
         txIds.forEach(id -> {
             System.out.println("Transaction ID: " + id);
-            // لو حابب تضيف amount, from, to
         });
     }
 

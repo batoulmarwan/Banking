@@ -113,39 +113,93 @@ public class DepositFrame extends JFrame {
         setVisible(true);
     }
 
-    private void depositMoney() {
+//    private void depositMoney() {
+//
+//        String owner = (String) cmbAccounts.getSelectedItem();
+//        String amtStr = txtAmount.getText().trim();
+//
+//        if (owner == null) {
+//            JOptionPane.showMessageDialog(this, "No owner selected.", "Error", JOptionPane.ERROR_MESSAGE);
+//            return;
+//        }
+//        if (amtStr.isEmpty()) {
+//            JOptionPane.showMessageDialog(this, "Please enter an amount.", "Error", JOptionPane.ERROR_MESSAGE);
+//            return;
+//        }
+//
+//        double amount;
+//        try {
+//            amount = Double.parseDouble(amtStr);
+//        } catch (NumberFormatException ex) {
+//            JOptionPane.showMessageDialog(this, "Invalid amount.", "Error", JOptionPane.ERROR_MESSAGE);
+//            return;
+//        }
+//
+//        // نستخرج الـ ID من خلال الاسم
+//        String accountId = ownerToId.get(owner);
+//
+//        Account acc = BankFacade.getInstance().getAccount(accountId);
+//        acc.deposit(amount);
+//        utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
+//
+//        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//       BankFacade.getInstance().saveAccountsToTxt();
+//
+//        JOptionPane.showMessageDialog(this, "Deposit Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+//        this.dispose();
+//    }
+private void depositMoney() {
 
-        String owner = (String) cmbAccounts.getSelectedItem();
-        String amtStr = txtAmount.getText().trim();
+    String owner = (String) cmbAccounts.getSelectedItem();
+    String amtStr = txtAmount.getText().trim();
 
-        if (owner == null) {
-            JOptionPane.showMessageDialog(this, "No owner selected.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if (amtStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter an amount.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+    if (owner == null) {
+        JOptionPane.showMessageDialog(this, "No owner selected.", "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+    if (amtStr.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Please enter an amount.", "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
 
-        double amount;
-        try {
-            amount = Double.parseDouble(amtStr);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Invalid amount.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+    double amount;
+    try {
+        amount = Double.parseDouble(amtStr);
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Invalid amount.", "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
 
-        // نستخرج الـ ID من خلال الاسم
-        String accountId = ownerToId.get(owner);
+    // نستخرج الـ ID من خلال الاسم
+    String accountId = ownerToId.get(owner);
 
-        Account acc = BankFacade.getInstance().getAccount(accountId);
+    Account acc = BankFacade.getInstance().getAccount(accountId);
+    //  acc.deposit(amount);
+    //  utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
+////////////////////////////////////////
+    try {
         acc.deposit(amount);
         utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
 
-        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-       BankFacade.getInstance().saveAccountsToTxt();
-
+        BankFacade.getInstance().saveAccountsToTxt();
         JOptionPane.showMessageDialog(this, "Deposit Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+
+        this.dispose();
+
+    } catch (IllegalStateException ex) {
+        JOptionPane.showMessageDialog(this,
+                ex.getMessage(),
+                "Operation Not Allowed",
+                JOptionPane.ERROR_MESSAGE);
         this.dispose();
     }
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    //    BankFacade.getInstance().saveAccountsToTxt();
+
+    //     JOptionPane.showMessageDialog(this, "Deposit Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+    //     this.dispose();
+}
 }
