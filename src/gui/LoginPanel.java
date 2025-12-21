@@ -1,3 +1,47 @@
+// package gui;
+
+// import javax.swing.*;
+// import java.awt.*;
+// import auth.AuthService;
+// import admin.UserContext;
+
+// public class LoginPanel extends JPanel {
+
+//     public LoginPanel(AuthFrame frame, AuthService auth) {
+
+//         setLayout(new GridLayout(3, 2, 5, 5));
+
+//         JTextField txtEmail = new JTextField();
+//         JPasswordField txtPass = new JPasswordField();
+
+//         add(new JLabel("Email:"));
+//         add(txtEmail);
+//         add(new JLabel("Password:"));
+//         add(txtPass);
+
+//         JButton btnLogin = new JButton("Login");
+//         JButton btnRegister = new JButton("Register");
+
+//         // زر تسجيل الدخول
+//         btnLogin.addActionListener(e -> {
+//             try {
+//                 UserContext ctx = auth.login(
+//                         txtEmail.getText(),
+//                         new String(txtPass.getPassword())
+//                 );
+//                 frame.onLoginSuccess(ctx);
+//             } catch (IllegalArgumentException ex) {
+//                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+//             }
+//         });
+
+//         // زر الانتقال للتسجيل
+//         btnRegister.addActionListener(e -> frame.showRegister());
+
+//         add(btnLogin);
+//         add(btnRegister);
+//     }
+// }
 package gui;
 
 import javax.swing.*;
@@ -9,35 +53,37 @@ public class LoginPanel extends JPanel {
 
     public LoginPanel(AuthFrame frame, AuthService auth) {
 
-        setLayout(new GridLayout(4, 2, 5, 5));
+        setLayout(new GridLayout(3, 2, 6, 6));
 
-        JTextField txtUser = new JTextField();
+        JTextField txtEmail = new JTextField();
         JPasswordField txtPass = new JPasswordField();
 
-        add(new JLabel("Username:"));
-        add(txtUser);
+        add(new JLabel("Email:"));
+        add(txtEmail);
         add(new JLabel("Password:"));
         add(txtPass);
 
         JButton btnLogin = new JButton("Login");
-        JButton btnRegister = new JButton("Register");
+        JButton btnReg = new JButton("Register");
 
         btnLogin.addActionListener(e -> {
-            UserContext ctx = auth.login(
-                    txtUser.getText(),
-                    new String(txtPass.getPassword())
-            );
-
-            if (ctx != null) {
+            try {
+                UserContext ctx = auth.login(
+                        txtEmail.getText(),
+                        new String(txtPass.getPassword())
+                );
                 frame.onLoginSuccess(ctx);
-            } else {
-                JOptionPane.showMessageDialog(this, "Invalid credentials");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this,
+                        ex.getMessage(),
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        btnRegister.addActionListener(e -> frame.showRegister());
+        btnReg.addActionListener(e -> frame.showRegister());
 
         add(btnLogin);
-        add(btnRegister);
+        add(btnReg);
     }
 }

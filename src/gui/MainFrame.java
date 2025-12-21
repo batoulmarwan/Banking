@@ -69,8 +69,8 @@ package gui;
 
 import javax.swing.*;
 import java.awt.*;
-
 import admin.UserContext;
+import auth.SessionManager;
 import admin.AccessControlService;
 import customer.TicketManager;
 
@@ -83,16 +83,16 @@ public class MainFrame extends JFrame {
         this.ctx = ctx;
 
         setTitle("Banking System - " + ctx.getRole());
-        setSize(400, 550);
+        setSize(400, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        setLayout(new GridLayout(7, 1, 10, 10));
+        setLayout(new GridLayout(8, 1, 10, 10)); // زيادة صف للـ Logout
         setStyle();
 
         TicketManager ticketManager = new TicketManager();
 
-        // ===== الأزرار القديمة =====
+        // ===== الأزرار =====
         JButton btnCreate = new JButton("Create Account");
         JButton btnDeposit = new JButton("Deposit Money");
         JButton btnWithdraw = new JButton("Withdraw Money");
@@ -100,15 +100,9 @@ public class MainFrame extends JFrame {
         JButton btnShow = new JButton("Show All Accounts");
         JButton btnTickets = new JButton("Support Tickets");
         JButton btnLogs = new JButton("System Logs Dashboard");
+        JButton btnLogout = new JButton("Logout"); // زر تسجيل الخروج
 
         // ===== الصلاحيات =====
-        btnCreate.setVisible(acs.canPerform(ctx, "createAccount"));
-        btnDeposit.setVisible(acs.canPerform(ctx, "approveTransaction"));
-        btnWithdraw.setVisible(acs.canPerform(ctx, "approveTransaction"));
-        btnTransfer.setVisible(acs.canPerform(ctx, "approveTransaction"));
-        btnLogs.setVisible(acs.canPerform(ctx, "viewReports"));
-
-        // الموظفين يشوفوا الحسابات والتذاكر فقط
         btnCreate.setVisible(acs.canPerform(ctx, "createAccount"));
         btnDeposit.setVisible(acs.canPerform(ctx, "approveTransaction"));
         btnWithdraw.setVisible(acs.canPerform(ctx, "approveTransaction"));
@@ -126,6 +120,14 @@ public class MainFrame extends JFrame {
         btnTickets.addActionListener(e -> new SupportTicketsFrame(ticketManager));
         btnLogs.addActionListener(e -> new LogsDashboardFrame());
 
+        // حدث Logout
+        btnLogout.addActionListener(e -> {
+            SessionManager.getInstance().clear();
+            dispose();
+            new AuthFrame();
+        });
+
+
         // ===== إضافة الأزرار =====
         add(btnCreate);
         add(btnDeposit);
@@ -134,6 +136,7 @@ public class MainFrame extends JFrame {
         add(btnShow);
         add(btnTickets);
         add(btnLogs);
+        add(btnLogout); // إضافة زر Logout
 
         setVisible(true);
     }
