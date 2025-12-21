@@ -29,12 +29,10 @@ public class LogsDashboardFrame extends JFrame {
         setLayout(new BorderLayout());
         setLocationRelativeTo(null);
 
-        // ===== 1) Summary Panel =====
         summaryPanel = new JPanel();
         summaryPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 20, 10));
         add(summaryPanel, BorderLayout.NORTH);
 
-        // ===== 2) Filter Panel =====
         filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
         cmbTypes = new JComboBox<>(new String[]{
@@ -56,17 +54,16 @@ public class LogsDashboardFrame extends JFrame {
 
         add(filterPanel, BorderLayout.SOUTH);
 
-        // ===== 3) Table Panel =====
         tablePanel = new JPanel();
         tablePanel.setLayout(new BorderLayout());
         add(tablePanel, BorderLayout.CENTER);
 
-        // تحميل البيانات لأول مرة
+
         loadSummary();
         initTable();
         loadTable();
 
-        // Actions
+
         btnRefresh.addActionListener(e -> {
             loadSummary();
             loadTable();
@@ -89,9 +86,7 @@ public class LogsDashboardFrame extends JFrame {
         setVisible(true);
     }
 
-    // --------------------------
-    //  SUMMARY SECTION
-    // --------------------------
+
     private void loadSummary() {
         summaryPanel.removeAll();
 
@@ -123,9 +118,6 @@ public class LogsDashboardFrame extends JFrame {
         summaryPanel.add(badge);
     }
 
-    // --------------------------
-    //  TABLE SECTION
-    // --------------------------
     private void initTable() {
         tableModel = new LogsTableModel(AuditLog.getLogs());
         logsTable = new JTable(tableModel);
@@ -208,10 +200,6 @@ public class LogsDashboardFrame extends JFrame {
             };
         }
     }
-
-    // =============================
-    //     COLOR RENDERER
-    // =============================
     class LogColorRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(

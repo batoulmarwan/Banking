@@ -43,9 +43,6 @@ public class SupportTicketsFrame extends JFrame {
         setVisible(true);
     }
 
-    // -----------------------------
-    // FORM (Top Panel)
-    // -----------------------------
     private void initForm() {
         JPanel form = new JPanel(new GridLayout(3, 2, 10, 10));
         form.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -68,9 +65,6 @@ public class SupportTicketsFrame extends JFrame {
         add(form, BorderLayout.NORTH);
     }
 
-    // -----------------------------
-    // TABLE (Center Panel)
-    // -----------------------------
     private void initTable() {
 
         tableModel = new TicketTableModel(manager.getTickets());
@@ -85,7 +79,6 @@ public class SupportTicketsFrame extends JFrame {
         JScrollPane scroll = new JScrollPane(table);
         add(scroll, BorderLayout.CENTER);
 
-        // When user clicks status cell → show dropdown
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -98,9 +91,6 @@ public class SupportTicketsFrame extends JFrame {
         });
     }
 
-    // -----------------------------
-    // CREATE NEW TICKET
-    // -----------------------------
     private void createTicket() {
 
         String name = txtName.getText().trim();
@@ -122,9 +112,6 @@ public class SupportTicketsFrame extends JFrame {
         txtMessage.setText("");
     }
 
-    // -----------------------------
-    // CHANGE STATUS
-    // -----------------------------
     private void showStatusEditor(int row) {
 
         SupportTicket ticket = manager.getTickets().get(row);
@@ -136,7 +123,6 @@ public class SupportTicketsFrame extends JFrame {
             case "Open" -> options = new String[]{"Open", "In Progress", "Closed"};
             case "In Progress" -> options = new String[]{"In Progress", "Closed"};
             default -> {
-                // Closed → no editing
                 return;
             }
         }
@@ -161,9 +147,6 @@ public class SupportTicketsFrame extends JFrame {
         }
     }
 
-    // -----------------------------
-    // LOAD FROM FILE
-    // -----------------------------
     private void loadTicketsFromFile() {
         File file = new File(FILE_NAME);
         if (!file.exists()) return;
@@ -184,8 +167,6 @@ public class SupportTicketsFrame extends JFrame {
                 LocalDateTime time = LocalDateTime.parse(p[4]);
 
                 SupportTicket t = new SupportTicket(name, msg);
-
-                // override internal auto-id and timestamp safely
                 setPrivateField(t, "id", id);
                 setPrivateField(t, "status", status);
                 setPrivateField(t, "createdAt", time);
@@ -198,7 +179,7 @@ public class SupportTicketsFrame extends JFrame {
         }
     }
 
-    // Helper to set private fields using reflection
+
     private void setPrivateField(Object obj, String field, Object value) {
         try {
             var f = obj.getClass().getDeclaredField(field);
@@ -207,9 +188,7 @@ public class SupportTicketsFrame extends JFrame {
         } catch (Exception ignored) {}
     }
 
-    // -----------------------------
-    // SAVE TO FILE
-    // -----------------------------
+
     private void saveTicketsToFile() {
         try (FileWriter fw = new FileWriter(FILE_NAME)) {
             for (SupportTicket t : manager.getTickets()) {
@@ -226,16 +205,10 @@ public class SupportTicketsFrame extends JFrame {
         }
     }
 
-    // -----------------------------
-    // REFRESH TABLE
-    // -----------------------------
     private void refreshTable() {
         tableModel.setData(manager.getTickets());
     }
 
-    // -----------------------------
-    // TABLE MODEL
-    // -----------------------------
     class TicketTableModel extends AbstractTableModel {
 
         private final String[] cols = {"ID", "Name", "Message", "Status", "Created At"};
@@ -274,9 +247,6 @@ public class SupportTicketsFrame extends JFrame {
         }
     }
 
-    // -----------------------------
-    // ROW COLORS
-    // -----------------------------
     class TicketColorRenderer extends DefaultTableCellRenderer {
 
         @Override

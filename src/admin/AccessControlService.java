@@ -8,7 +8,7 @@ public class AccessControlService {
         switch (ctx.getRole()) {
 
             case ADMIN:
-                return true;
+                return   action.equals("paySalaries");
 
             case MANAGER:
                 return action.equals("createAccount")

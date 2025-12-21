@@ -1,45 +1,4 @@
-// package utils;
-// import java.io.IOException;
-// import java.util.ArrayList;
-// import java.util.List;
-// import java.util.logging.*;
 
-// public class AuditLog {
-//     private static final List<String> logs = new ArrayList<>();
-
-
-//     // ✅ دالة getter للسجلات
-//     public static List<String> getLogs() {
-//         return new ArrayList<>(logs);
-//     }
-//     public static void log(String msg) {
-//         // simplistic audit logger
-//         System.out.println("[AUDIT] " + System.currentTimeMillis() + " - " + msg);
-//     }
-// }
-
-
-//public class AuditLog {
-//
-//    private static final java.util.logging.Logger auditLogger = java.util.logging.Logger.getLogger("AuditLogger");
-//
-//    static {
-//        try {
-//            Handler fileHandler = new FileHandler("logs/audit.log", true);
-//            fileHandler.setFormatter(new SimpleFormatter());
-//            auditLogger.addHandler(fileHandler);
-//
-//            auditLogger.setUseParentHandlers(false);
-//
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }
-//    }
-//
-//    public static void log(String msg) {
-//        auditLogger.log(Level.INFO, msg);
-//    }
-//}
 package utils;
 
 import java.io.*;
@@ -50,7 +9,6 @@ import java.util.*;
 
 public class AuditLog {
 
-    // ====== Log Entry Structure ======
     public static class LogEntry {
         private final Instant timestamp;
         private final String type;
@@ -91,7 +49,6 @@ public class AuditLog {
     private static final List<LogEntry> logs = Collections.synchronizedList(new ArrayList<>());
     private static final String FILE_NAME = "logs.txt";
 
-    // ========== BASIC LOGGING ==========
     public static void log(String msg) {
         log("INFO", msg);
     }
@@ -99,7 +56,7 @@ public class AuditLog {
     public static void log(String type, String msg) {
         LogEntry log = new LogEntry(Instant.now(), type, msg);
         logs.add(log);
-        saveToFile();  // <==== حفظ تلقائي
+        saveToFile();
         System.out.println("[AUDIT] " + log.getFormattedTime() + " - " + type + " - " + msg);
     }
 
@@ -125,7 +82,6 @@ public class AuditLog {
         return map;
     }
 
-    // ========== SAVE LOGS ==========
     private static void saveToFile() {
         try (FileWriter fw = new FileWriter(FILE_NAME)) {
             synchronized (logs) {
@@ -138,7 +94,6 @@ public class AuditLog {
         }
     }
 
-    // ========== LOAD LOGS ==========
     public static void loadFromFile() {
         File f = new File(FILE_NAME);
         if (!f.exists()) return;

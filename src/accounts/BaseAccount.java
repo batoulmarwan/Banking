@@ -14,14 +14,9 @@ public abstract class BaseAccount implements Account {
         this.id = id;
         this.ownerName = ownerName;
         this.balance = 0.0;
-
-        // الحالة الافتراضية
         this.state = new ActiveState();
     }
 
-    // -------------------------
-    // State handling
-    // -------------------------
     public void setState(AccountState state) {
         this.state = state;
         AuditLog.log("STATE CHANGE", id + " -> " + state.getClass().getSimpleName());
@@ -31,9 +26,6 @@ public abstract class BaseAccount implements Account {
         return state;
     }
 
-    // -------------------------
-    // معلومات الحساب
-    // -------------------------
     @Override
     public String getId() {
         return id;
@@ -52,9 +44,6 @@ public abstract class BaseAccount implements Account {
         this.ownerName = ownerName;
     }
 
-    // -------------------------
-    // تغيير الحالة (هاي صارت مستخدمة فعليًا)
-    // -------------------------
     public void close() {
         setState(new ClosedState());
     }
@@ -67,9 +56,6 @@ public abstract class BaseAccount implements Account {
         setState(new SuspendedState());
     }
 
-    // -------------------------
-    // العمليات المالية (المهم!)
-    // -------------------------
     @Override
     public void deposit(double amount) {
         state.deposit(this, amount);
@@ -82,9 +68,6 @@ public abstract class BaseAccount implements Account {
         AuditLog.log("Withdraw", amount + " <- " + id + " | balance=" + balance);
     }
 
-    // -------------------------
-    // يستخدمها الـ State فقط
-    // -------------------------
     public void addBalance(double amount) {
         this.balance += amount;
     }

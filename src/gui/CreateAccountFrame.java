@@ -74,7 +74,6 @@ public class CreateAccountFrame extends JFrame {
         String owner = txtOwner.getText().trim();
         String rateTxt = txtRate.getText().trim();
 
-        // Validation
         if (id.isEmpty() || owner.isEmpty()) {
             showError("Please fill all required fields.");
             return;

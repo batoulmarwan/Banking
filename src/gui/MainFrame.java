@@ -92,7 +92,7 @@ public class MainFrame extends JFrame {
 
         TicketManager ticketManager = new TicketManager();
 
-        // ===== الأزرار =====
+
         JButton btnCreate = new JButton("Create Account");
         JButton btnDeposit = new JButton("Deposit Money");
         JButton btnWithdraw = new JButton("Withdraw Money");
@@ -101,8 +101,8 @@ public class MainFrame extends JFrame {
         JButton btnTickets = new JButton("Support Tickets");
         JButton btnLogs = new JButton("System Logs Dashboard");
         JButton btnLogout = new JButton("Logout"); // زر تسجيل الخروج
+        JButton btnPayroll = new JButton("Pay Salaries");
 
-        // ===== الصلاحيات =====
         btnCreate.setVisible(acs.canPerform(ctx, "createAccount"));
         btnDeposit.setVisible(acs.canPerform(ctx, "approveTransaction"));
         btnWithdraw.setVisible(acs.canPerform(ctx, "approveTransaction"));
@@ -110,26 +110,27 @@ public class MainFrame extends JFrame {
         btnShow.setVisible(acs.canPerform(ctx, "viewAccounts"));
         btnTickets.setVisible(acs.canPerform(ctx, "createTicket"));
         btnLogs.setVisible(acs.canPerform(ctx, "viewReports"));
+        btnPayroll.setVisible(acs.canPerform(ctx, "paySalaries"));
 
-        // ===== الأحداث =====
         btnCreate.addActionListener(e -> new CreateAccountFrame());
         btnDeposit.addActionListener(e -> new DepositFrame());
         btnWithdraw.addActionListener(e -> new WithdrawFrame());
-      //  btnTransfer.addActionListener(e -> new TransferFrame());
         btnTransfer.addActionListener(e -> new TransferFrame(ctx));
         btnShow.addActionListener(e -> new ShowAccountsFrame());
         btnTickets.addActionListener(e -> new SupportTicketsFrame(ticketManager));
         btnLogs.addActionListener(e -> new LogsDashboardFrame());
 
-        // حدث Logout
+
         btnLogout.addActionListener(e -> {
             SessionManager.getInstance().clear();
             dispose();
             new AuthFrame();
         });
 
+        btnPayroll.addActionListener(e -> {
+            new PayrollFrame();
+        });
 
-        // ===== إضافة الأزرار =====
         add(btnCreate);
         add(btnDeposit);
         add(btnWithdraw);
@@ -137,8 +138,8 @@ public class MainFrame extends JFrame {
         add(btnShow);
         add(btnTickets);
         add(btnLogs);
-        add(btnLogout); // إضافة زر Logout
-
+        add(btnLogout);
+        add(btnPayroll);
         setVisible(true);
     }
 

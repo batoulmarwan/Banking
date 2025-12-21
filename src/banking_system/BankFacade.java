@@ -57,9 +57,6 @@ public class BankFacade {
         notifier.addObserver(obs);
     }
 
-    // -------------------------------
-    // إضافة الحساب مع إمكانية تغليفه بـ Decorator
-    // -------------------------------
     public void addAccount(Account account, boolean isOverdraft, boolean isPremium) {
         if (isOverdraft) {
             account = new OverdraftProtection(account);
@@ -70,39 +67,14 @@ public class BankFacade {
         accounts.put(account.getId(), account);
     }
 
-    // -------------------------------
-    // العمليات المالية
-    // -------------------------------
-//    public void transfer(String fromId, String toId, double amount) {
-//        Account from = accounts.get(fromId);
-//        Account to = accounts.get(toId);
-//
-//        if (from == null || to == null)
-//            throw new RuntimeException("Invalid account: fromId or toId does not exist.");
-//
-//        Transaction tx = new Transaction(fromId, toId, amount);
-//        addTransaction(tx);
-//        AuditLog.log("Facade initiating transfer " + tx.getId());
-//        txService.process(tx);
-//        if (tx.getStatus().equals("APPROVED")) {
-//            from.withdraw(amount);
-//            to.deposit(amount);
-//            AuditLog.log("Transfer completed for tx " + tx.id);
-//        } else {
-//            AuditLog.log("Transfer not approved for tx " + tx.id);
-//        }
-//    }
     public void transfer(UserContext ctx, String fromId, String toId, double amount) {
         Account from = accounts.get(fromId);
         Account to = accounts.get(toId);
 
         if (from == null || to == null)
             throw new RuntimeException("Invalid account: fromId or toId does not exist.");
-
-        // تحقق من صلاحية الدور والمبلغ
         String message = checkTransferPermission(ctx, amount);
         if (!message.equals("OK")) {
-            // رمي استثناء برسالة توضيحية → ستظهر في TransferFrame
             throw new RuntimeException(message);
         }
 
@@ -132,25 +104,15 @@ public class BankFacade {
                     return "Error: Tellers can only transfer amounts up to 5000 LBP.";
                 break;
             case MANAGER:
-                // يمكن للمدير تحويل أي مبلغ، إذا تريد حد أدنى يمكن إضافته
                 break;
             case ADMIN:
-                return "OK"; // Admin يستطيع كل شيء
+                return "OK";
             default:
                 return "Error: Unknown role.";
         }
         return "OK";
     }
 
-    public void approveTransaction(Transaction tx) {
-        try {
-            approvalChain.approve(tx);
-            AuditLog.log("APPROVAL", "Transaction approved by facade: " + tx.id);
-        } catch (Exception e) {
-            AuditLog.log("ERROR", "Approval failed for tx " + tx.id + ": " + e.getMessage());
-            throw e;
-        }
-    }
 
     private final List<Transaction> transactions = new ArrayList<>();
 
@@ -168,10 +130,6 @@ public class BankFacade {
         }
         return null;
     }
-
-    // -------------------------------
-    // حفظ وتحميل العمليات
-    // -------------------------------
     public void saveTransactionsToTxt() {
         try (FileWriter fw = new FileWriter("transactions.txt")) {
             for (Transaction t : transactions) {
@@ -283,7 +241,6 @@ public class BankFacade {
 
                     if (balance != 0.0) acc.deposit(balance);
 
-                    // 🟢 Apply saved state
                     switch (stateName) {
                         case "FrozenState": acc.setState(new accounts.state.FrozenState()); break;
                         case "SuspendedState": acc.setState(new accounts.state.SuspendedState()); break;
@@ -300,9 +257,6 @@ public class BankFacade {
             e.printStackTrace();
         }
     }
-    // -------------------------------
-    // معالجة العمليات المعلقة
-    // -------------------------------
     public void processPendingTransaction(Transaction tx) {
         if (tx.getStatus().equals("APPROVED")) {
             Account from = accounts.get(tx.fromAccountId);
@@ -320,7 +274,6 @@ public class BankFacade {
     public void removeAccount(String accountId) {
         Account acc = accounts.get(accountId);
         if (acc != null) {
-            // إذا الحساب جزء من مجموعة، ممكن تتصرفي حسب المنطق (هنا بس نحذفه من الماب)
             accounts.remove(accountId);
             AuditLog.log("ACCOUNT", "Removed account " + accountId);
             saveAccountsToTxt();

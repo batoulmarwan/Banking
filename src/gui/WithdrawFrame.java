@@ -116,7 +116,6 @@ public class WithdrawFrame extends JFrame {
         setLayout(new GridLayout(3, 2, 10, 10));
         setLocationRelativeTo(null);
 
-        // تعبئة Map اسم → رقم
         for (Account acc : BankFacade.getInstance().getAccountsMap().values()) {
             ownerToId.put(acc.getOwnerName(), acc.getId());
         }
@@ -168,13 +167,11 @@ public class WithdrawFrame extends JFrame {
             return;
         }
 
-        // استرجاع ID الحساب من خلال اسم صاحبه
         String accountId = ownerToId.get(owner);
 
         try {
             Account acc = BankFacade.getInstance().getAccount(accountId);
             acc.withdraw(amount);
-           // ===============================================
            BankFacade.getInstance().saveAccountsToTxt();
         utils.AuditLog.log("WITHDRAW", "Account " + acc.getOwnerName() + " withdrew " + amount);
   

@@ -78,8 +78,6 @@ public class DepositFrame extends JFrame {
 
     private JTextField txtAmount;
     private JComboBox<String> cmbAccounts;
-
-    // نعمل خريطة تربط Owner Name → Account ID
     private Map<String, String> ownerToId = new LinkedHashMap<>();
 
     public DepositFrame() {
@@ -87,8 +85,6 @@ public class DepositFrame extends JFrame {
         setSize(350, 200);
         setLayout(new GridLayout(3, 2, 10, 10));
         setLocationRelativeTo(null);
-
-        // تعبئة القائمة بالأسماء فقط
         for (Account acc : BankFacade.getInstance().getAccountsMap().values()) {
             ownerToId.put(acc.getOwnerName(), acc.getId());
         }
@@ -113,41 +109,6 @@ public class DepositFrame extends JFrame {
         setVisible(true);
     }
 
-//    private void depositMoney() {
-//
-//        String owner = (String) cmbAccounts.getSelectedItem();
-//        String amtStr = txtAmount.getText().trim();
-//
-//        if (owner == null) {
-//            JOptionPane.showMessageDialog(this, "No owner selected.", "Error", JOptionPane.ERROR_MESSAGE);
-//            return;
-//        }
-//        if (amtStr.isEmpty()) {
-//            JOptionPane.showMessageDialog(this, "Please enter an amount.", "Error", JOptionPane.ERROR_MESSAGE);
-//            return;
-//        }
-//
-//        double amount;
-//        try {
-//            amount = Double.parseDouble(amtStr);
-//        } catch (NumberFormatException ex) {
-//            JOptionPane.showMessageDialog(this, "Invalid amount.", "Error", JOptionPane.ERROR_MESSAGE);
-//            return;
-//        }
-//
-//        // نستخرج الـ ID من خلال الاسم
-//        String accountId = ownerToId.get(owner);
-//
-//        Account acc = BankFacade.getInstance().getAccount(accountId);
-//        acc.deposit(amount);
-//        utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
-//
-//        //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//       BankFacade.getInstance().saveAccountsToTxt();
-//
-//        JOptionPane.showMessageDialog(this, "Deposit Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-//        this.dispose();
-//    }
 private void depositMoney() {
 
     String owner = (String) cmbAccounts.getSelectedItem();
@@ -170,13 +131,9 @@ private void depositMoney() {
         return;
     }
 
-    // نستخرج الـ ID من خلال الاسم
     String accountId = ownerToId.get(owner);
 
     Account acc = BankFacade.getInstance().getAccount(accountId);
-    //  acc.deposit(amount);
-    //  utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
-////////////////////////////////////////
     try {
         acc.deposit(amount);
         utils.AuditLog.log("DEPOSIT", "Account " + acc.getOwnerName() + " deposited " + amount);
@@ -194,12 +151,5 @@ private void depositMoney() {
         this.dispose();
     }
 
-
-
-    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    //    BankFacade.getInstance().saveAccountsToTxt();
-
-    //     JOptionPane.showMessageDialog(this, "Deposit Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-    //     this.dispose();
 }
 }

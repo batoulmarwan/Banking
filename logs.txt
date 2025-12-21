@@ -1,28 +1,10 @@
-1766305574283;Deposit;8500.0 -> 001 | balance=8500.0
-1766305574340;STATE CHANGE;001 -> ActiveState
-1766305574344;Deposit;6578.0 -> 1 | balance=6578.0
-1766305574346;STATE CHANGE;1 -> ActiveState
-1766305574347;Deposit;2233.0 -> 003 | balance=2233.0
-1766305574350;STATE CHANGE;003 -> FrozenState
-1766305582390;INFO;Facade initiating transfer 111b87db-ee7b-4f20-ad1c-6c6cc62cb079
-1766305582393;INFO;Processed tx 111b87db-ee7b-4f20-ad1c-6c6cc62cb079 paid=true
-1766305582394;Withdraw;1000.0 <- 001 | balance=7500.0
-1766305582395;Deposit;1000.0 -> 1 | balance=7578.0
-1766305582396;INFO;Transfer completed for tx 111b87db-ee7b-4f20-ad1c-6c6cc62cb079
-1766305656467;Deposit;2500.0 -> 001 | balance=10000.0
-1766305656469;DEPOSIT;Account noor deposited 2500.0
-1766305666032;INFO;Facade initiating transfer a6c1b924-d747-432b-8a73-a9af47cfdf02
-1766305666033;INFO;Processed tx a6c1b924-d747-432b-8a73-a9af47cfdf02 paid=true
-1766305666034;Withdraw;500.0 <- 001 | balance=9500.0
-1766305666035;Deposit;500.0 -> 1 | balance=8078.0
-1766305666036;INFO;Transfer completed for tx a6c1b924-d747-432b-8a73-a9af47cfdf02
-1766305679275;INFO;Facade initiating transfer 8981fd45-3ee8-4583-81e1-525b8e104723
-1766305679276;INFO;Processed tx 8981fd45-3ee8-4583-81e1-525b8e104723 paid=true
-1766305679277;Withdraw;2500.0 <- 001 | balance=7000.0
-1766305679278;Deposit;2500.0 -> 1 | balance=10578.0
-1766305679279;INFO;Transfer completed for tx 8981fd45-3ee8-4583-81e1-525b8e104723
-1766305691411;INFO;Facade initiating transfer 6fc36bfd-022a-4845-b4b1-607d46e41806
-1766305691413;INFO;Processed tx 6fc36bfd-022a-4845-b4b1-607d46e41806 paid=true
-1766305691413;Withdraw;6000.0 <- 001 | balance=1000.0
-1766305691414;Deposit;6000.0 -> 1 | balance=16578.0
-1766305691415;INFO;Transfer completed for tx 6fc36bfd-022a-4845-b4b1-607d46e41806
+1766342552705;Deposit;17000.0 -> 001 | balance=17000.0
+1766342552778;STATE CHANGE;001 -> ActiveState
+1766342552779;Deposit;23578.0 -> 1 | balance=23578.0
+1766342552780;STATE CHANGE;1 -> ActiveState
+1766342552781;Deposit;2233.0 -> 003 | balance=2233.0
+1766342552783;STATE CHANGE;003 -> FrozenState
+1766342561483;Deposit;1000.0 -> 001 | balance=18000.0
+1766342561485;Deposit;1000.0 -> 1 | balance=24578.0
+1766342593519;Deposit;1000.0 -> 001 | balance=19000.0
+1766342597948;Deposit;1000.0 -> 001 | balance=20000.0
