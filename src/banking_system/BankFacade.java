@@ -13,6 +13,7 @@ import accounts.decorator.PremiumAccountFeature;
 import adapters.PaymentGateway;
 import adapters.LegacyPaymentAdapter;
 import adapters.LegacyPaymentAPI;
+import admin.UserContext;
 import notifications.NotificationObserver;
 import notifications.NotificationSubject;
 import transactions.*;
@@ -72,24 +73,73 @@ public class BankFacade {
     // -------------------------------
     // العمليات المالية
     // -------------------------------
-    public void transfer(String fromId, String toId, double amount) {
+//    public void transfer(String fromId, String toId, double amount) {
+//        Account from = accounts.get(fromId);
+//        Account to = accounts.get(toId);
+//
+//        if (from == null || to == null)
+//            throw new RuntimeException("Invalid account: fromId or toId does not exist.");
+//
+//        Transaction tx = new Transaction(fromId, toId, amount);
+//        addTransaction(tx);
+//        AuditLog.log("Facade initiating transfer " + tx.getId());
+//        txService.process(tx);
+//        if (tx.getStatus().equals("APPROVED")) {
+//            from.withdraw(amount);
+//            to.deposit(amount);
+//            AuditLog.log("Transfer completed for tx " + tx.id);
+//        } else {
+//            AuditLog.log("Transfer not approved for tx " + tx.id);
+//        }
+//    }
+    public void transfer(UserContext ctx, String fromId, String toId, double amount) {
         Account from = accounts.get(fromId);
         Account to = accounts.get(toId);
 
         if (from == null || to == null)
             throw new RuntimeException("Invalid account: fromId or toId does not exist.");
 
+        // تحقق من صلاحية الدور والمبلغ
+        String message = checkTransferPermission(ctx, amount);
+        if (!message.equals("OK")) {
+            // رمي استثناء برسالة توضيحية → ستظهر في TransferFrame
+            throw new RuntimeException(message);
+        }
+
         Transaction tx = new Transaction(fromId, toId, amount);
         addTransaction(tx);
         AuditLog.log("Facade initiating transfer " + tx.getId());
         txService.process(tx);
+
         if (tx.getStatus().equals("APPROVED")) {
             from.withdraw(amount);
             to.deposit(amount);
             AuditLog.log("Transfer completed for tx " + tx.id);
         } else {
             AuditLog.log("Transfer not approved for tx " + tx.id);
+            throw new RuntimeException("Transfer was rejected by approval chain.");
         }
+    }
+
+    private String checkTransferPermission(UserContext ctx, double amount) {
+        switch (ctx.getRole()) {
+            case EMPLOYEE:
+                if (amount > 2000)
+                    return "Error: Employees can only transfer amounts up to 2000 LBP.";
+                break;
+            case TELLER:
+                if (amount > 5000)
+                    return "Error: Tellers can only transfer amounts up to 5000 LBP.";
+                break;
+            case MANAGER:
+                // يمكن للمدير تحويل أي مبلغ، إذا تريد حد أدنى يمكن إضافته
+                break;
+            case ADMIN:
+                return "OK"; // Admin يستطيع كل شيء
+            default:
+                return "Error: Unknown role.";
+        }
+        return "OK";
     }
 
     public void approveTransaction(Transaction tx) {
@@ -165,94 +215,6 @@ public class BankFacade {
     public Account getAccount(String accountId) {
         return accounts.get(accountId);
     }
-
-    // -------------------------------
-    // حفظ وتحميل الحسابات مع Decorator
-    // -------------------------------
-//    public void saveAccountsToTxt() {
-//        try (FileWriter fw = new FileWriter("accounts.txt")) {
-//            for (Account acc : accounts.values()) {
-//                String type = acc.getClass().getSimpleName();
-//                double rate = 0.0;
-//
-//                // يمكن تعديل هنا إذا أردت تخزين المعدل من InterestStrategy
-//                if (acc instanceof SavingsAccount) {
-//                    // rate = ((SavingsAccount) acc).getInterestStrategy().getRate();
-//                }
-//
-//                String line = acc.getId() + ";" +
-//                        acc.getOwnerName() + ";" +
-//                        acc.getBalance() + ";" +
-//                        type + ";" +
-//                        rate + "\n";
-//                fw.write(line);
-//            }
-//            fw.flush();
-//            System.out.println("Accounts saved to accounts.txt");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
-//
-//    public void loadAccountsFromTxt() {
-//        try {
-//            File file = new File("accounts.txt");
-//            if (!file.exists()) return;
-//
-//            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-//                accounts.clear();
-//                String line;
-//                while ((line = br.readLine()) != null) {
-//                    if (line.trim().isEmpty()) continue;
-//                    String[] parts = line.split(";");
-//                    if (parts.length < 4) continue;
-//                    String id = parts[0];
-//                    String owner = parts[1];
-//                    double balance = 0.0;
-//                    try { balance = Double.parseDouble(parts[2]); } catch (Exception ignored) {}
-//                    String type = parts[3];
-//                    double rate = 0.0;
-//                    if (parts.length >= 5) {
-//                        try { rate = Double.parseDouble(parts[4]); } catch (Exception ignored) {}
-//                    }
-//
-//                    Account acc = null;
-//                    switch (type) {
-//                        case "SavingsAccount":
-//                            acc = new SavingsAccount(id, owner, new SimpleInterestStrategy(rate));
-//                            break;
-//                        case "CheckingAccount":
-//                            acc = new CheckingAccount(id, owner);
-//                            break;
-//                        case "LoanAccount":
-//                            acc = new LoanAccount(id, owner, new LoanInterestStrategy(rate));
-//                            break;
-//                        case "InvestmentAccount":
-//                            acc = new InvestmentAccount(id, owner, new SimpleInterestStrategy(rate));
-//                            break;
-//                        default:
-//                            continue;
-//                    }
-//
-//                    acc.setState(new accounts.state.ActiveState());
-//                    if (balance != 0.0) acc.deposit(balance);
-//
-//                    // -------------------------------
-//                    // مثال: تطبيق Decorator بعد التحميل
-//                    // -------------------------------
-//                    // يمكن هنا إضافة شروطك لتغليف الحساب
-//                    // acc = new OverdraftProtection(acc);
-//                    // acc = new PremiumAccountFeature(acc);
-//
-//                    accounts.put(id, acc);
-//                }
-//            }
-//
-//            System.out.println("Accounts loaded from accounts.txt");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
     public void saveAccountsToTxt() {
         try (FileWriter fw = new FileWriter("accounts.txt")) {
             for (Account acc : accounts.values()) {

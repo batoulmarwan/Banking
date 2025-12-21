@@ -115,7 +115,8 @@ public class MainFrame extends JFrame {
         btnCreate.addActionListener(e -> new CreateAccountFrame());
         btnDeposit.addActionListener(e -> new DepositFrame());
         btnWithdraw.addActionListener(e -> new WithdrawFrame());
-        btnTransfer.addActionListener(e -> new TransferFrame());
+      //  btnTransfer.addActionListener(e -> new TransferFrame());
+        btnTransfer.addActionListener(e -> new TransferFrame(ctx));
         btnShow.addActionListener(e -> new ShowAccountsFrame());
         btnTickets.addActionListener(e -> new SupportTicketsFrame(ticketManager));
         btnLogs.addActionListener(e -> new LogsDashboardFrame());
