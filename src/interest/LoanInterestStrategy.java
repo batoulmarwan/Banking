@@ -12,4 +12,9 @@ public class LoanInterestStrategy implements InterestStrategy {
         // simplified loan interest calculation
         return balance * annualRate;
     }
+
+    @Override
+    public double getRate() {
+       return annualRate;
+    }
 }

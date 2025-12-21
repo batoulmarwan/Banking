@@ -2,8 +2,10 @@ package banking_system;
 
 import java.io.*;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import accounts.Account;
+import accounts.AccountGroup;
 import accounts.CheckingAccount;
 import accounts.InvestmentAccount;
 import accounts.LoanAccount;
@@ -165,179 +167,163 @@ public class BankFacade {
     public Account getAccount(String accountId) {
         return accounts.get(accountId);
     }
+public List<Account> getAllAccounts() {
+    return new ArrayList<>(accounts.values());
+}
 
-    // -------------------------------
-    // حفظ وتحميل الحسابات مع Decorator
-    // -------------------------------
-//    public void saveAccountsToTxt() {
-//        try (FileWriter fw = new FileWriter("accounts.txt")) {
-//            for (Account acc : accounts.values()) {
-//                String type = acc.getClass().getSimpleName();
-//                double rate = 0.0;
-//
-//                // يمكن تعديل هنا إذا أردت تخزين المعدل من InterestStrategy
-//                if (acc instanceof SavingsAccount) {
-//                    // rate = ((SavingsAccount) acc).getInterestStrategy().getRate();
-//                }
-//
-//                String line = acc.getId() + ";" +
-//                        acc.getOwnerName() + ";" +
-//                        acc.getBalance() + ";" +
-//                        type + ";" +
-//                        rate + "\n";
-//                fw.write(line);
-//            }
-//            fw.flush();
-//            System.out.println("Accounts saved to accounts.txt");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
-//
-//    public void loadAccountsFromTxt() {
-//        try {
-//            File file = new File("accounts.txt");
-//            if (!file.exists()) return;
-//
-//            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-//                accounts.clear();
-//                String line;
-//                while ((line = br.readLine()) != null) {
-//                    if (line.trim().isEmpty()) continue;
-//                    String[] parts = line.split(";");
-//                    if (parts.length < 4) continue;
-//                    String id = parts[0];
-//                    String owner = parts[1];
-//                    double balance = 0.0;
-//                    try { balance = Double.parseDouble(parts[2]); } catch (Exception ignored) {}
-//                    String type = parts[3];
-//                    double rate = 0.0;
-//                    if (parts.length >= 5) {
-//                        try { rate = Double.parseDouble(parts[4]); } catch (Exception ignored) {}
-//                    }
-//
-//                    Account acc = null;
-//                    switch (type) {
-//                        case "SavingsAccount":
-//                            acc = new SavingsAccount(id, owner, new SimpleInterestStrategy(rate));
-//                            break;
-//                        case "CheckingAccount":
-//                            acc = new CheckingAccount(id, owner);
-//                            break;
-//                        case "LoanAccount":
-//                            acc = new LoanAccount(id, owner, new LoanInterestStrategy(rate));
-//                            break;
-//                        case "InvestmentAccount":
-//                            acc = new InvestmentAccount(id, owner, new SimpleInterestStrategy(rate));
-//                            break;
-//                        default:
-//                            continue;
-//                    }
-//
-//                    acc.setState(new accounts.state.ActiveState());
-//                    if (balance != 0.0) acc.deposit(balance);
-//
-//                    // -------------------------------
-//                    // مثال: تطبيق Decorator بعد التحميل
-//                    // -------------------------------
-//                    // يمكن هنا إضافة شروطك لتغليف الحساب
-//                    // acc = new OverdraftProtection(acc);
-//                    // acc = new PremiumAccountFeature(acc);
-//
-//                    accounts.put(id, acc);
-//                }
-//            }
-//
-//            System.out.println("Accounts loaded from accounts.txt");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
-    public void saveAccountsToTxt() {
-        try (FileWriter fw = new FileWriter("accounts.txt")) {
-            for (Account acc : accounts.values()) {
-                String type = acc.getClass().getSimpleName();
-                double rate = 0.0;
+/**
+ * جلب الحسابات الفردية فقط (بدون المجموعات) 
+ * مفيد جداً عند إنشاء مجموعة جديدة لمنع إضافة مجموعة داخل مجموعة بشكل غير مقصود
+ */
+public List<Account> getIndividualAccounts() {
+    return accounts.values().stream()
+            .filter(acc -> !(acc instanceof AccountGroup))
+            .collect(Collectors.toList());
+}
+    
 
-                String state = acc.getState().getClass().getSimpleName();
+// public void saveAccountsToTxt() {
+//     try (FileWriter fw = new FileWriter("accounts.txt")) {
+//         for (Account acc : accounts.values()) {
+//             String type = acc.getClass().getSimpleName();
+//             String state = acc.getState().getClass().getSimpleName();
+            
+//             // إذا كان الحساب مجموعة، نجمع معرفات الأعضاء في نص واحد
+//             String extraData = "0.0"; // الافتراضي للـ Rate
+//             if (acc instanceof AccountGroup group) {
+//                 StringBuilder ids = new StringBuilder();
+//                 List<Account> children = group.getChildren();
+//                 for (int i = 0; i < children.size(); i++) {
+//                     ids.append(children.get(i).getId());
+//                     if (i < children.size() - 1) ids.append(",");
+//                 }
+//                 extraData = ids.toString(); // نخزن الـ IDs هنا بدلاً من الـ Rate
+//             } else if (acc instanceof SavingsAccount || acc instanceof LoanAccount || acc instanceof InvestmentAccount) {
+//                 // هنا يمكنك وضع منطق لجلب الـ Rate الفعلي إذا كان متاحاً
+//                 extraData = "0.0"; 
+//             }
 
-                String line = acc.getId() + ";" +
-                        acc.getOwnerName() + ";" +
-                        acc.getBalance() + ";" +
-                        type + ";" +
-                        rate + ";" +
-                        state + "\n";
+//             String line = acc.getId() + ";" +
+//                           acc.getOwnerName() + ";" +
+//                           acc.getBalance() + ";" +
+//                           type + ";" +
+//                           extraData + ";" +
+//                           state + "\n";
+//             fw.write(line);
+//         }
+//         fw.flush();
+//     } catch (Exception e) {
+//         e.printStackTrace();
+//     }
+// }
 
-                fw.write(line);
-            }
-            fw.flush();
-            System.out.println("Accounts saved to accounts.txt");
-        } catch (Exception e) {
-            e.printStackTrace();
+public void saveAccountsToTxt() {
+    try (FileWriter fw = new FileWriter("accounts.txt")) {
+        for (Account acc : accounts.values()) {
+            String type = acc.getClass().getSimpleName();
+            String state = acc.getState().getClass().getSimpleName();
+
+            String extraData = "0.0"; // الافتراضي
+            if (acc instanceof AccountGroup group) {
+                StringBuilder ids = new StringBuilder();
+                List<Account> children = group.getChildren();
+                for (int i = 0; i < children.size(); i++) {
+                    ids.append(children.get(i).getId());
+                    if (i < children.size() - 1) ids.append(",");
+                }
+                extraData = ids.toString(); // تخزين الـ IDs للأعضاء
+            } else if (acc instanceof SavingsAccount sa) {
+                extraData = String.valueOf(sa.getInterestRate());
+            } 
+
+            String line = acc.getId() + ";" +
+                          acc.getOwnerName() + ";" +
+                          acc.getBalance() + ";" +
+                          type + ";" +
+                          extraData + ";" +
+                          state + "\n";
+            fw.write(line);
         }
+        fw.flush();
+    } catch (Exception e) {
+        e.printStackTrace();
     }
-
+}
 
     public void loadAccountsFromTxt() {
-        try {
-            File file = new File("accounts.txt");
-            if (!file.exists()) return;
+    File file = new File("accounts.txt");
+    if (!file.exists()) return;
 
-            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-                accounts.clear();
-                String line;
-                while ((line = br.readLine()) != null) {
-                    if (line.trim().isEmpty()) continue;
-                    String[] parts = line.split(";");
-                    if (parts.length < 6) continue;
+    List<String[]> groupDataList = new ArrayList<>(); // لتخزين بيانات المجموعات مؤقتاً
 
-                    String id = parts[0];
-                    String owner = parts[1];
-                    double balance = 0.0;
-                    try { balance = Double.parseDouble(parts[2]); } catch (Exception ignored) {}
-                    String type = parts[3];
-                    double rate = 0.0;
-                    try { rate = Double.parseDouble(parts[4]); } catch (Exception ignored) {}
+    try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+        accounts.clear();
+        String line;
+        while ((line = br.readLine()) != null) {
+            String[] parts = line.split(";");
+            if (parts.length < 6) continue;
 
-                    String stateName = parts[5]; // NEW
+            String id = parts[0];
+            String owner = parts[1];
+            double balance = Double.parseDouble(parts[2]);
+            String type = parts[3];
+            String extra = parts[4]; // قد تكون Rate أو قائمة IDs
+            String stateName = parts[5];
 
-                    Account acc = null;
-                    switch (type) {
-                        case "SavingsAccount":
-                            acc = new SavingsAccount(id, owner, new SimpleInterestStrategy(rate));
-                            break;
-                        case "CheckingAccount":
-                            acc = new CheckingAccount(id, owner);
-                            break;
-                        case "LoanAccount":
-                            acc = new LoanAccount(id, owner, new LoanInterestStrategy(rate));
-                            break;
-                        case "InvestmentAccount":
-                            acc = new InvestmentAccount(id, owner, new SimpleInterestStrategy(rate));
-                            break;
-                        default:
-                            continue;
-                    }
-
-                    if (balance != 0.0) acc.deposit(balance);
-
-                    // 🟢 Apply saved state
-                    switch (stateName) {
-                        case "FrozenState": acc.setState(new accounts.state.FrozenState()); break;
-                        case "SuspendedState": acc.setState(new accounts.state.SuspendedState()); break;
-                        case "ClosedState": acc.setState(new accounts.state.ClosedState()); break;
-                        default: acc.setState(new accounts.state.ActiveState());
-                    }
-
-                    accounts.put(id, acc);
-                }
+            if (type.equals("AccountGroup")) {
+                // نؤجل إنشاء المجموعة للمرحلة الثانية
+                groupDataList.add(parts);
+                continue;
             }
 
-            System.out.println("Accounts loaded from accounts.txt");
-        } catch (Exception e) {
-            e.printStackTrace();
+            // إنشاء الحسابات الفردية (كما في كودك السابق)
+            Account acc = createIndividualAccount(type, id, owner, extra);
+            if (acc != null) {
+                if (balance != 0) acc.deposit(balance);
+                applyState(acc, stateName);
+                accounts.put(id, acc);
+            }
         }
+
+        // المرحلة الثانية: إنشاء المجموعات وربط الأعضاء
+        for (String[] gParts : groupDataList) {
+            AccountGroup group = new AccountGroup(gParts[0]);
+            String[] memberIds = gParts[4].split(",");
+            for (String mId : memberIds) {
+                Account member = accounts.get(mId);
+                if (member != null) group.add(member);
+            }
+            applyState(group, gParts[5]);
+            accounts.put(group.getId(), group);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+}
+
+// ميثود مساعدة للتحميل
+private Account createIndividualAccount(String type, String id, String owner, String rateStr) {
+    double rate = 0;
+    try { rate = Double.parseDouble(rateStr); } catch (Exception e) {}
+    
+    return switch (type) {
+        case "SavingsAccount" -> new SavingsAccount(id, owner, new SimpleInterestStrategy(rate));
+        case "CheckingAccount" -> new CheckingAccount(id, owner);
+        case "LoanAccount" -> new LoanAccount(id, owner, new LoanInterestStrategy(rate));
+        case "InvestmentAccount" -> new InvestmentAccount(id, owner, new SimpleInterestStrategy(rate));
+        default -> null;
+    };
+}
+
+
+private void applyState(Account acc, String stateName) {
+    switch (stateName) {
+        case "FrozenState" -> acc.setState(new accounts.state.FrozenState());
+        case "SuspendedState" -> acc.setState(new accounts.state.SuspendedState());
+        case "ClosedState" -> acc.setState(new accounts.state.ClosedState());
+        default -> acc.setState(new accounts.state.ActiveState());
+    }
+}
     // -------------------------------
     // معالجة العمليات المعلقة
     // -------------------------------

@@ -11,4 +11,10 @@ public class SimpleInterestStrategy implements InterestStrategy {
     public double calculate(double balance) {
         return balance * rate;
     }
+
+    @Override
+    public double getRate() {
+return rate  ;
+  }
+    
 }

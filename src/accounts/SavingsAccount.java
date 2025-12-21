@@ -14,4 +14,8 @@ public SavingsAccount(String id, String ownerName, InterestStrategy strategy) {
     public double calculateInterest() {
         return interestStrategy.calculate(getBalance());
     }
+      // إضافة هذه الميثود
+    public double getInterestRate() {
+        return interestStrategy.getRate();
+    }
 }

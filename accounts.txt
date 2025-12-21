@@ -1,3 +1,12 @@
-001;noor;7188.0;SavingsAccount;0.0;ActiveState
-1;ddd;2890.0;SavingsAccount;0.0;ActiveState
+044;دانا;2000.0;SavingsAccount;0.0;ActiveState
+001;noor;8355.0;SavingsAccount;0.0;ActiveState
+1;ddd;4315.0;SavingsAccount;0.0;FrozenState
 003;gcfgf;2233.0;SavingsAccount;0.0;FrozenState
+004;لفلفل;0.0;SavingsAccount;0.0;ActiveState
+4;ثثثثث;0.0;SavingsAccount;0.0;FrozenState
+009;ببب;0.0;SavingsAccount;0.0;ActiveState
+09;ddddd;1999.0;SavingsAccount;10.0;ActiveState
+GRP-01;ببب, ddddd;1999.0;AccountGroup;009,09;ActiveState
+GRP-02;noor, ddd;12670.0;AccountGroup;001,1;ActiveState
+GRP-03;سسسسسسس, ddd;4815.0;AccountGroup;010,1;FrozenState
+010;سسسسسسس;500.0;SavingsAccount;0.0;FrozenState
