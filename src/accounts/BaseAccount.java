@@ -1,5 +1,4 @@
 package accounts;
-
 import accounts.state.*;
 import utils.AuditLog;
 
@@ -16,7 +15,6 @@ public abstract class BaseAccount implements Account {
         this.balance = 0.0;
         this.state = new ActiveState();
     }
-
     public void setState(AccountState state) {
         this.state = state;
         AuditLog.log("STATE CHANGE", id + " -> " + state.getClass().getSimpleName());
@@ -25,7 +23,6 @@ public abstract class BaseAccount implements Account {
     public AccountState getState() {
         return state;
     }
-
     @Override
     public String getId() {
         return id;
@@ -38,22 +35,6 @@ public abstract class BaseAccount implements Account {
 
     public String getOwnerName() {
         return ownerName;
-    }
-
-    public void setOwnerName(String ownerName) {
-        this.ownerName = ownerName;
-    }
-
-    public void close() {
-        setState(new ClosedState());
-    }
-
-    public void freeze() {
-        setState(new FrozenState());
-    }
-
-    public void suspend() {
-        setState(new SuspendedState());
     }
 
     @Override

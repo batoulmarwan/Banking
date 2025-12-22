@@ -14,7 +14,7 @@ public class OverdraftProtection extends AccountDecorator {
 
     @Override
     public void withdraw(double amount) {
-        if (wrapped.getBalance() + 500 >= amount) {
+        if (wrapped.getBalance() >= amount) {
             wrapped.withdraw(amount);
         } else {
             throw new RuntimeException("Overdraft limit exceeded");

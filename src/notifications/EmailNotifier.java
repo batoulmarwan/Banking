@@ -10,6 +10,5 @@ public class EmailNotifier implements NotificationObserver {
     @Override
     public void update(String message) {
         System.out.println("EMAIL to " + email + ": " + message);
-        // real implementation would call SMTP / service
     }
 }

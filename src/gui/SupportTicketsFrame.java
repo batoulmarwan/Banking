@@ -5,6 +5,7 @@ import customer.TicketManager;
 import utils.AuditLog;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.AbstractTableModel;
 import java.awt.*;
@@ -14,10 +15,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class SupportTicketsFrame extends JFrame {
+public class SupportTicketsFrame extends JPanel {
 
     private final TicketManager manager;
-
     private JTable table;
     private TicketTableModel tableModel;
 
@@ -30,69 +30,82 @@ public class SupportTicketsFrame extends JFrame {
     public SupportTicketsFrame(TicketManager manager) {
         this.manager = manager;
 
-        setTitle("Support Tickets Management");
-        setSize(900, 600);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        // إعدادات اللوحة الرئيسية
+        setLayout(new BorderLayout(15, 15));
+        setBorder(new EmptyBorder(20, 20, 20, 20));
+        setOpaque(false);
 
+        // إضافة المكونات
         initForm();
         initTable();
+
+        // تحميل البيانات
         loadTicketsFromFile();
         refreshTable();
-
-        setVisible(true);
     }
 
+    // -----------------------------
+    // FORM (الجزء العلوي لإنشاء التذكرة)
+    // -----------------------------
     private void initForm() {
-        JPanel form = new JPanel(new GridLayout(3, 2, 10, 10));
-        form.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel formContainer = new JPanel(new BorderLayout());
+        formContainer.setOpaque(false);
+
+        JLabel lblTitle = new JLabel("Customer Support Tickets");
+        lblTitle.setFont(new Font("SansSerif", Font.BOLD, 20));
+        lblTitle.setBorder(new EmptyBorder(0, 0, 15, 0));
+        formContainer.add(lblTitle, BorderLayout.NORTH);
+
+        JPanel inputPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+        inputPanel.setOpaque(false);
 
         txtName = new JTextField();
         txtMessage = new JTextField();
-        btnCreate = new JButton("Create Ticket");
+        btnCreate = new JButton("Create New Ticket");
+        stylePrimaryButton(btnCreate);
 
-        form.add(new JLabel("Customer Name:"));
-        form.add(txtName);
+        inputPanel.add(new JLabel("Customer Name:"));
+        inputPanel.add(txtName);
+        inputPanel.add(new JLabel("Message:"));
+        inputPanel.add(txtMessage);
 
-        form.add(new JLabel("Message:"));
-        form.add(txtMessage);
-
-        form.add(new JLabel(""));
-        form.add(btnCreate);
+        formContainer.add(inputPanel, BorderLayout.CENTER);
+        formContainer.add(btnCreate, BorderLayout.SOUTH);
 
         btnCreate.addActionListener(e -> createTicket());
 
-        add(form, BorderLayout.NORTH);
+        add(formContainer, BorderLayout.NORTH);
     }
 
+    // -----------------------------
+    // TABLE (عرض التذاكر)
+    // -----------------------------
     private void initTable() {
-
         tableModel = new TicketTableModel(manager.getTickets());
         table = new JTable(tableModel);
 
-        table.setRowHeight(28);
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
-
+        table.setRowHeight(35);
+        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
         table.setDefaultRenderer(Object.class, new TicketColorRenderer());
-
-        JScrollPane scroll = new JScrollPane(table);
-        add(scroll, BorderLayout.CENTER);
 
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int col = table.getSelectedColumn();
                 int row = table.getSelectedRow();
-                if (col == 3) { // status column
+                if (col == 3) { // عمود الحالة
                     showStatusEditor(row);
                 }
             }
         });
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220)));
+        add(scroll, BorderLayout.CENTER);
     }
 
     private void createTicket() {
-
         String name = txtName.getText().trim();
         String msg = txtMessage.getText().trim();
 
@@ -102,7 +115,6 @@ public class SupportTicketsFrame extends JFrame {
         }
 
         manager.createTicket(name, msg);
-
         AuditLog.log("TICKET", "Ticket created by " + name);
 
         saveTicketsToFile();
@@ -113,35 +125,26 @@ public class SupportTicketsFrame extends JFrame {
     }
 
     private void showStatusEditor(int row) {
-
         SupportTicket ticket = manager.getTickets().get(row);
         String current = ticket.getStatus();
 
         String[] options;
-
         switch (current) {
             case "Open" -> options = new String[]{"Open", "In Progress", "Closed"};
             case "In Progress" -> options = new String[]{"In Progress", "Closed"};
             default -> {
                 return;
-            }
+            } // مغلق لا يمكن تعديله
         }
 
         String newStatus = (String) JOptionPane.showInputDialog(
-                this,
-                "Select Status:",
-                "Update Ticket",
-                JOptionPane.PLAIN_MESSAGE,
-                null,
-                options,
-                current
+                this, "Select Status:", "Update Ticket",
+                JOptionPane.PLAIN_MESSAGE, null, options, current
         );
 
         if (newStatus != null && !newStatus.equals(current)) {
             ticket.setStatus(newStatus);
-
             AuditLog.log("TICKET", "Ticket #" + ticket.getId() + " changed to " + newStatus);
-
             saveTicketsToFile();
             refreshTable();
         }
@@ -152,9 +155,7 @@ public class SupportTicketsFrame extends JFrame {
         if (!file.exists()) return;
 
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-
             manager.getTickets().clear();
-
             String line;
             while ((line = br.readLine()) != null) {
                 String[] p = line.split(";", 5);
@@ -173,32 +174,25 @@ public class SupportTicketsFrame extends JFrame {
 
                 manager.getTickets().add(t);
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-
 
     private void setPrivateField(Object obj, String field, Object value) {
         try {
             var f = obj.getClass().getDeclaredField(field);
             f.setAccessible(true);
             f.set(obj, value);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
-
 
     private void saveTicketsToFile() {
         try (FileWriter fw = new FileWriter(FILE_NAME)) {
             for (SupportTicket t : manager.getTickets()) {
-                fw.write(
-                        t.getId() + ";" +
-                        t.getCustomerName() + ";" +
-                        t.getMessage() + ";" +
-                        t.getStatus() + ";" +
-                        t.getCreatedAt() + "\n"
-                );
+                fw.write(t.getId() + ";" + t.getCustomerName() + ";" + t.getMessage() + ";" +
+                        t.getStatus() + ";" + t.getCreatedAt() + "\n");
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -209,8 +203,18 @@ public class SupportTicketsFrame extends JFrame {
         tableModel.setData(manager.getTickets());
     }
 
-    class TicketTableModel extends AbstractTableModel {
+    private void stylePrimaryButton(JButton btn) {
+        btn.setBackground(new Color(52, 152, 219));
+        btn.setForeground(Color.WHITE);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 13));
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
+    }
 
+    // --- Table Model & Renderer ---
+
+    class TicketTableModel extends AbstractTableModel {
         private final String[] cols = {"ID", "Name", "Message", "Status", "Created At"};
         private List<SupportTicket> data;
 
@@ -224,18 +228,23 @@ public class SupportTicketsFrame extends JFrame {
         }
 
         @Override
-        public int getRowCount() { return data.size(); }
+        public int getRowCount() {
+            return data.size();
+        }
 
         @Override
-        public int getColumnCount() { return cols.length; }
+        public int getColumnCount() {
+            return cols.length;
+        }
 
         @Override
-        public String getColumnName(int col) { return cols[col]; }
+        public String getColumnName(int col) {
+            return cols[col];
+        }
 
         @Override
         public Object getValueAt(int row, int col) {
             SupportTicket t = data.get(row);
-
             return switch (col) {
                 case 0 -> t.getId();
                 case 1 -> t.getCustomerName();
@@ -248,15 +257,11 @@ public class SupportTicketsFrame extends JFrame {
     }
 
     class TicketColorRenderer extends DefaultTableCellRenderer {
-
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
-                                                      boolean focused, int row, int col) {
-
+                                                       boolean focused, int row, int col) {
             Component c = super.getTableCellRendererComponent(table, value, selected, focused, row, col);
-
             String status = (String) table.getValueAt(row, 3);
-
             if (!selected) {
                 switch (status) {
                     case "Open" -> c.setBackground(new Color(255, 250, 200));
@@ -266,7 +271,6 @@ public class SupportTicketsFrame extends JFrame {
             } else {
                 c.setBackground(c.getBackground().darker());
             }
-
             return c;
         }
     }

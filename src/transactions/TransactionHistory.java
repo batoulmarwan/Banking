@@ -1,19 +1,4 @@
-// package transactions;
 
-// import java.util.ArrayList;
-// import java.util.List;
-
-// public class TransactionHistory {
-//     private final List<Transaction> list = new ArrayList<>();
-
-//     public void add(Transaction tx) {
-//         list.add(tx);
-//     }
-
-//     public List<Transaction> all() {
-//         return new ArrayList<>(list);
-//     }
-// }
 package transactions;
 
 import java.util.ArrayList;
@@ -38,9 +23,6 @@ public class TransactionHistory {
         return null;
     }
 
-    // ----------------------------
-    // New Functions for UI Support
-    // ----------------------------
     public void updateStatus(String id, String status) {
         Transaction t = findById(id);
         if (t != null) t.setStatus(status);

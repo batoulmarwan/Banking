@@ -11,7 +11,10 @@ public class CompoundInterestStrategy implements InterestStrategy {
 
     @Override
     public double calculate(double balance) {
-        // return interest for 1 year compounded once (example)
         return balance * (Math.pow(1 + rate / periodsPerYear, periodsPerYear) - 1);
+    }
+    @Override
+    public double getRate() {
+        return rate  ;
     }
 }

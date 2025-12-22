@@ -1,13 +1,8 @@
 package banking_system;
-
 import java.io.*;
 import java.util.*;
-
-import accounts.Account;
-import accounts.CheckingAccount;
-import accounts.InvestmentAccount;
-import accounts.LoanAccount;
-import accounts.SavingsAccount;
+import java.util.stream.Collectors;
+import accounts.*;
 import accounts.decorator.OverdraftProtection;
 import accounts.decorator.PremiumAccountFeature;
 import adapters.PaymentGateway;
@@ -173,30 +168,39 @@ public class BankFacade {
     public Account getAccount(String accountId) {
         return accounts.get(accountId);
     }
+
     public void saveAccountsToTxt() {
         try (FileWriter fw = new FileWriter("accounts.txt")) {
             for (Account acc : accounts.values()) {
                 String type = acc.getClass().getSimpleName();
-                double rate = 0.0;
-
                 String state = acc.getState().getClass().getSimpleName();
+
+                String extraData = "0.0"; // الافتراضي
+                if (acc instanceof AccountGroup group) {
+                    StringBuilder ids = new StringBuilder();
+                    List<Account> children = group.getChildren();
+                    for (int i = 0; i < children.size(); i++) {
+                        ids.append(children.get(i).getId());
+                        if (i < children.size() - 1) ids.append(",");
+                    }
+                    extraData = ids.toString(); // تخزين الـ IDs للأعضاء
+                } else if (acc instanceof SavingsAccount sa) {
+                    extraData = String.valueOf(sa.getInterestRate());
+                }
 
                 String line = acc.getId() + ";" +
                         acc.getOwnerName() + ";" +
                         acc.getBalance() + ";" +
                         type + ";" +
-                        rate + ";" +
+                        extraData + ";" +
                         state + "\n";
-
                 fw.write(line);
             }
             fw.flush();
-            System.out.println("Accounts saved to accounts.txt");
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
-
 
     public void loadAccountsFromTxt() {
         try {
@@ -257,30 +261,6 @@ public class BankFacade {
             e.printStackTrace();
         }
     }
-    public void processPendingTransaction(Transaction tx) {
-        if (tx.getStatus().equals("APPROVED")) {
-            Account from = accounts.get(tx.fromAccountId);
-            Account to = accounts.get(tx.toAccountId);
-            from.withdraw(tx.amount);
-            to.deposit(tx.amount);
-            AuditLog.log("Processed pending tx " + tx.id);
-        } else {
-            AuditLog.log("Rejected pending tx " + tx.id);
-        }
-
-        saveAccountsToTxt();
-        saveTransactionsToTxt();
-    }
-    public void removeAccount(String accountId) {
-        Account acc = accounts.get(accountId);
-        if (acc != null) {
-            accounts.remove(accountId);
-            AuditLog.log("ACCOUNT", "Removed account " + accountId);
-            saveAccountsToTxt();
-        } else {
-            throw new RuntimeException("Account not found: " + accountId);
-        }
-    }
 
     public double getInterestOrReturn(String accountId) {
         Account acc = accounts.get(accountId);
@@ -296,6 +276,43 @@ public class BankFacade {
 
         return 0;
     }
+    public List<Account> getIndividualAccounts() {
+        return accounts.values().stream()
+                .filter(acc -> !(acc instanceof AccountGroup))
+                .collect(Collectors.toList());
+    }
+
+    private Account createIndividualAccount(String type, String id, String owner, String rateStr) {
+        double rate = 0;
+        try { rate = Double.parseDouble(rateStr); } catch (Exception e) {}
+
+        return switch (type) {
+            case "SavingsAccount" -> new SavingsAccount(id, owner, new SimpleInterestStrategy(rate));
+            case "CheckingAccount" -> new CheckingAccount(id, owner);
+            case "LoanAccount" -> new LoanAccount(id, owner, new LoanInterestStrategy(rate));
+            case "InvestmentAccount" -> new InvestmentAccount(id, owner, new SimpleInterestStrategy(rate));
+            default -> null;
+        };
+    }
+
+    public void removeAccount(String accountId) {
+        Account acc = accounts.get(accountId);
+        if (acc == null) {
+            throw new RuntimeException("Account not found: " + accountId);
+        }
+        for (Account a : accounts.values()) {
+            if (a instanceof AccountGroup group) {
+                group.remove(acc);
+            }
+        }
+
+        accounts.remove(accountId);
+
+        AuditLog.log("ACCOUNT", "Removed account " + accountId);
+        saveAccountsToTxt();
+    }
+
+
 
 }
 

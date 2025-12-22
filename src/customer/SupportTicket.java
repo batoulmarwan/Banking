@@ -1,7 +1,4 @@
 package customer;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.time.LocalDateTime;
 
 public class SupportTicket {
@@ -9,7 +6,7 @@ public class SupportTicket {
     private final int id;
     private final String customerName;
     private String message;
-    private String status; // Open, In Progress, Closed
+    private String status;
     private final LocalDateTime createdAt;
 
     public SupportTicket(String customerName, String message) {

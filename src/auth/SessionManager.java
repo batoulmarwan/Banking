@@ -47,5 +47,5 @@ public class SessionManager {
         lastLoggedEmail = null;
         new File(file).delete();
     }
-    
+
 }

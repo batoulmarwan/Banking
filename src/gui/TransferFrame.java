@@ -3,33 +3,32 @@ package gui;
 
 import javax.swing.*;
 import java.awt.*;
+
+import admin.UserContext;
 import banking_system.BankFacade;
 import accounts.Account;
-import admin.Role;
-import admin.UserContext;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class TransferFrame extends JFrame {
+ class TransferPanel extends JPanel {
 
     private JComboBox<String> cmbFrom, cmbTo;
     private JTextField txtAmount;
+
     private Map<String, String> ownerToId = new LinkedHashMap<>();
     private UserContext ctx;
 
-    public TransferFrame(UserContext ctx) {
-        this.ctx = ctx;
+     public TransferPanel(UserContext ctx) {
+         this.ctx = ctx;
+         setLayout(new GridLayout(4, 2, 10, 10));
+         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        setTitle("Transfer Money");
-        setSize(400, 250);
-        setLayout(new GridLayout(4, 2, 10, 10));
-        setLocationRelativeTo(null);
+         for (Account acc : BankFacade.getInstance().getAccountsMap().values()) {
+             ownerToId.put(acc.getOwnerName(), acc.getId());
+         }
 
-        for (Account acc : BankFacade.getInstance().getAccountsMap().values()) {
-            ownerToId.put(acc.getOwnerName(), acc.getId());
-        }
 
-        cmbFrom = new JComboBox<>(ownerToId.keySet().toArray(new String[0]));
+         cmbFrom = new JComboBox<>(ownerToId.keySet().toArray(new String[0]));
         cmbTo   = new JComboBox<>(ownerToId.keySet().toArray(new String[0]));
         txtAmount = new JTextField();
 
@@ -48,21 +47,17 @@ public class TransferFrame extends JFrame {
         add(btnTransfer);
 
         btnTransfer.addActionListener(e -> transfer());
-
-        setVisible(true);
     }
 
     private void transfer() {
-
         String fromOwner = (String) cmbFrom.getSelectedItem();
-        String toOwner = (String) cmbTo.getSelectedItem();
+        String toOwner   = (String) cmbTo.getSelectedItem();
         String amtStr = txtAmount.getText().trim();
 
         if (fromOwner.equals(toOwner)) {
             showError("Cannot transfer to the same account.");
             return;
         }
-
         if (amtStr.isEmpty()) {
             showError("Please enter an amount.");
             return;
@@ -81,20 +76,29 @@ public class TransferFrame extends JFrame {
         }
 
         String fromId = ownerToId.get(fromOwner);
-        String toId = ownerToId.get(toOwner);
+        String toId   = ownerToId.get(toOwner);
 
         try {
+           // BankFacade.getInstance().transfer(fromId, toId, amount);
             BankFacade.getInstance().transfer(ctx, fromId, toId, amount);
             BankFacade.getInstance().saveAccountsToTxt();
             BankFacade.getInstance().saveTransactionsToTxt();
+
+            Account fromAcc = BankFacade.getInstance().getAccount(fromId);
+            Account toAcc   = BankFacade.getInstance().getAccount(toId);
+
+            utils.AuditLog.log(
+                    "TRANSFER",
+                    "From " + fromAcc.getOwnerName() + " to " + toAcc.getOwnerName() + " amount=" + amount
+            );
+
             showSuccess("Transfer Completed!");
-            dispose();
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
     }
 
-        private void showError(String msg) {
+    private void showError(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Error", JOptionPane.ERROR_MESSAGE);
     }
 

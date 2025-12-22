@@ -8,10 +8,8 @@ public class RecommendationEngine {
 
     public void generateRecommendation(Account acc) {
         if (acc instanceof BaseAccount) {
-            // حساب فعلي
             printRecommendation((BaseAccount) acc);
         } else if (acc instanceof AccountGroup) {
-            // حساب مركب
             AccountGroup group = (AccountGroup) acc;
             for (Account child : group.getChildren()) {
                 if (child instanceof BaseAccount) {

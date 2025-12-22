@@ -10,6 +10,5 @@ public class SMSNotifier implements NotificationObserver {
     @Override
     public void update(String message) {
         System.out.println("SMS to " + phone + ": " + message);
-        // real implementation would call SMS gateway
     }
 }
